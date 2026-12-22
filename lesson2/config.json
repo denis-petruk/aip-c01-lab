@@ -1,0 +1,14 @@
+{
+  "targets": [
+    {"name": "fallback", "region": "us-east-1", "model_id": "amazon.nova-micro-v1:0"},
+    {"name": "primary", "region": "us-east-1", "model_id": "amazon.nova-lite-v1:0"}
+
+  ],
+  "max_attempts": 3,
+  "base_delay_s": 0.5,
+  "max_delay_s": 4.0,
+  "breaker_threshold": 2,
+  "breaker_cooldown_s": 30,
+  "max_tokens": 300,
+  "degraded_message": "The assistant is busy right now. Your request was not processed, please try again in a minute."
+}
