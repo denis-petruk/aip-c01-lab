@@ -1,7 +1,7 @@
 {
   "targets": [
-    {"name": "fallback", "region": "us-east-1", "model_id": "amazon.nova-micro-v1:0"},
-    {"name": "primary", "region": "us-east-1", "model_id": "amazon.nova-lite-v1:0"}
+    {"name": "primary", "region": "us-east-1", "model_id": "amazon.nova-micro-v1:0"},
+    {"name": "fallback", "region": "us-east-1", "model_id": "amazon.nova-lite-v1:0"}
 
   ],
   "max_attempts": 3,
