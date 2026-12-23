@@ -20,19 +20,28 @@ The throttling in the demo was injected in code. The answers came from real Bedr
 
 Demo output:
 
+Run on 2026-12-23.
+
 ```
-[paste the output of python demo.py]
+primary attempt 1: ThrottlingException
+primary attempt 2: ThrottlingException
+primary attempt 3: ThrottlingException
+primary attempt 1: ThrottlingException
+primary attempt 2: ThrottlingException
+primary attempt 3: ThrottlingException
+primary skipped: circuit open
+3 answers, each: "target": "fallback", "model_id": "amazon.nova-lite-v1:0", "degraded": false
 ```
 
 ## Which layer handled each failure
 
 | Failure | Layer (retry, breaker, fallback, degradation) | Why |
 | --- | --- | --- |
-| One short throttle, the next attempt works | [your answer] | [your answer] |
-| Micro throttled on all 3 attempts (requests 1 and 2) | [your answer] | [your answer] |
-| Micro still down on request 3 | [your answer] | [your answer] |
-| Both models down (unit test only) | [your answer] | [your answer] |
-| ValidationException (unit test only) | [your answer] | [your answer] |
+| One short throttle, the next attempt works | Retry | Backoff with jitter on the same model is enough |
+| Micro throttled on all 3 attempts (requests 1 and 2) | Fallback | The next target in config.json answers |
+| Micro still down on request 3 | Circuit breaker | After 2 failed requests Micro is skipped for 30 s, then one trial call |
+| Both models down (unit test only) | Graceful degradation | The caller gets an honest busy message |
+| ValidationException (unit test only) | None, fails at once | A retry would give the same error |
 
 ## Bugs I fixed
 
@@ -43,10 +52,10 @@ Demo output:
 
 ## Decision
 
-[Does the router meet the criteria? What would you change before production, and why?]
+The router meets the criteria: 6 of 6 tests pass, it fails over on ThrottlingException, and a second Region answered. Before production I would keep the breaker state in DynamoDB, to ensure a consistent routing strategy across instances.
 
 ## Risks and limits
 
 - The failures were injected. I have not seen a real Bedrock throttle in this lab.
 - I did not measure latency, so the delay added by 3 attempts and backoff is unknown.
-- [Add one of your own. Hint: where does the breaker keep its state, and what happens with several Lambda instances?]
+- The breaker keeps its state in process memory. With several Lambda instances the state is not shared, so behaviour is inconsistent: one instance skips the failing model while the others keep calling it.
